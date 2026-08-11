@@ -47,7 +47,19 @@
   2. `error_rate_pct` (mục tiêu <= 2.0%): Đảm bảo hệ thống hoạt động ổn định và tin cậy cao.
   3. `daily_cost_usd` (mục tiêu <= 2.5 USD): Giữ chi phí LLM trong giới hạn ngân sách ngày.
   4. `quality_score_avg` (mục tiêu >= 0.75): Đảm bảo chất lượng phản hồi từ AI đáp ứng yêu cầu nghiệp vụ.
-- Alert rules và runbook: Đã hoàn thiện 3 quy tắc cảnh báo symptom-based tại `config/alert_rules.yaml` và tài liệu runbook xử lý tương ứng tại [docs/alerts.md](file:///c:/AIThucChien/Day13-K3-Observability/docs/alerts.md).
+- Alert rules và runbook: Đã hoàn thiện 3 quy tắc cảnh báo symptom-based tại [`config/alert_rules.yaml`](../config/alert_rules.yaml) và tài liệu runbook xử lý tương ứng tại [`docs/alerts.md`](../docs/alerts.md). Mỗi rule gắn với đúng một SLI/SLO, có thời gian duy trì (`for`) để chống báo động giả và trỏ tới một mục runbook cụ thể:
+
+  | Alert | Severity | SLI/SLO | Điều kiện | Phản ứng | Owner |
+  |---|---|---|---|---|---|
+  | `high_latency_p95` | warning | `latency_p95_ms` | `latency_p95 > 3000ms` duy trì 5 phút | Page | on-call-engineer |
+  | `elevated_error_rate` | critical | `error_rate_pct` | `error_rate_pct > 5%` duy trì 3 phút | Page | on-call-engineer |
+  | `cost_budget_exceeded` | warning | `daily_cost_usd` | `total_cost_usd` trong ngày `> 2.5 USD` | Ticket | team-lead |
+
+- Lý do chọn ngưỡng và thời gian duy trì của từng alert:
+  1. `high_latency_p95` đặt ngưỡng đúng bằng mục tiêu SLO (3000ms) vì vượt ngưỡng này là đã tiêu vào error budget; giữ cửa sổ 5 phút để một truy vấn dài cá biệt hoặc cold start không đánh thức on-call.
+  2. `elevated_error_rate` đặt ngưỡng page ở 5% cao hơn SLO 2% để tách lỗi lẻ tẻ tự phục hồi bằng retry khỏi sự cố đang lan rộng; cửa sổ 3 phút ngắn hơn Alert 1 vì lỗi làm mất dịch vụ hoàn toàn, nghiêm trọng hơn việc chỉ phản hồi chậm.
+  3. `cost_budget_exceeded` không đặt thời gian duy trì vì chi phí là số cộng dồn, đã vượt là vượt và không thể tự quay về dưới ngưỡng; định tuyến thành ticket cho team-lead thay vì page vì không gây gián đoạn người dùng tức thời.
+- Runbook: mỗi alert có đủ 3 bước kiểm tra đầu tiên bám theo luồng Metrics → Traces → Logs (đọc `/metrics` để xác nhận triệu chứng và mức độ, mở Langfuse để khoanh vùng span bất thường, lọc `data/logs.jsonl` theo `correlation_id` để chứng minh nguyên nhân trên request cụ thể), kèm mitigation tạm thời, điều kiện xác nhận đã phục hồi và ngưỡng leo thang.
 - Tại sao cảnh báo nên được thiết kế dựa trên triệu chứng (Symptom-based) thay vì lỗi hệ thống hay tên hàm cụ thể: 
   1. Giảm thiểu cảnh báo giả (Alert Fatigue): Lỗi hệ thống nội bộ nhỏ hoặc lỗi hàm có thể tự phục hồi (retry) mà không ảnh hưởng tới người dùng. Cảnh báo dựa trên triệu chứng (như chậm, lỗi 500) đảm bảo chỉ khi trải nghiệm người dùng thực sự bị ảnh hưởng thì đội ngũ vận hành mới bị đánh thức.
   2. Tập trung vào tác động nghiệp vụ (Business Impact): Giúp phân biệt nhanh mức độ nghiêm trọng (Severity) dựa trên việc người dùng có bị gián đoạn dịch vụ hay không, thay vì phải phân tích hàng trăm loại lỗi kỹ thuật ở tầng dưới.
@@ -78,4 +90,4 @@ Với mỗi thành viên, ghi rõ nhiệm vụ và link commit/PR tương ứng.
 | Bùi Tiến Phát (`@higo-ai`) | CP1 PII Scrubbing, regex patterns che Email/SĐT/Thẻ và test không lộ PII | `3f10da3`, `6f3960f` | Hiểu cách cấu hình bộ lọc đệ quy để che PII trong JSON log và cách chẩn đoán lỗi block event loop của FastAPI. |
 | Trần Hoài Nam (`@namksnb2002-droid`) | CP1 Middleware, gán Correlation ID và bổ sung exception handler | | |
 | Dương Hải Long (`@duonghailongk6-cmd`) | CP1/CP2 đo đếm error_rate_pct và thiết kế spec Dashboard 6 nhóm chỉ số | | |
-| Đặng Quang Minh (`@MinhCris`) | CP2 SLO, Alert rules và Alert Runbook xử lý sự cố | | |
+| Đặng Quang Minh (`@MinhCris`) | CP2 SLO, Alert rules và Alert Runbook xử lý sự cố: định nghĩa điều kiện kích hoạt cho 3 quy tắc cảnh báo symptom-based trong `config/alert_rules.yaml` (ngưỡng, thời gian duy trì, severity, owner, link runbook) và viết tài liệu runbook `docs/alerts.md` gồm 3 bước kiểm tra đầu tiên, mitigation tạm thời, xác nhận phục hồi và quy trình leo thang cho từng alert | | Hiểu vì sao alert phải bám vào triệu chứng người dùng và SLO thay vì tên hàm nội bộ, và vì sao ngưỡng page nên đặt cao hơn mục tiêu SLO kèm thời gian duy trì để tránh alert fatigue. Nắm được cách viết runbook theo luồng Metrics → Traces → Logs để người trực có thể lần từ triệu chứng về đúng request gây lỗi qua `correlation_id`. |
