@@ -12,17 +12,6 @@ TRAFFIC: int = 0
 QUALITY_SCORES: list[float] = []
 
 
-def record_error(error_type: str) -> None:
-    ERRORS[error_type] += 1
-
-def percentile(values: list[int], p: int) -> float:
-    if not values:
-        return 0.0
-    items = sorted(values)
-    idx = max(0, min(len(items) - 1, round((p / 100) * len(items) + 0.5) - 1))
-    return float(items[idx])
-
-
 def record_request(latency_ms: int, cost_usd: float, tokens_in: int, tokens_out: int, quality_score: float) -> None:
     global TRAFFIC
     TRAFFIC += 1
@@ -31,6 +20,20 @@ def record_request(latency_ms: int, cost_usd: float, tokens_in: int, tokens_out:
     REQUEST_TOKENS_IN.append(tokens_in)
     REQUEST_TOKENS_OUT.append(tokens_out)
     QUALITY_SCORES.append(quality_score)
+
+
+
+def record_error(error_type: str) -> None:
+    ERRORS[error_type] += 1
+
+
+
+def percentile(values: list[int], p: int) -> float:
+    if not values:
+        return 0.0
+    items = sorted(values)
+    idx = max(0, min(len(items) - 1, round((p / 100) * len(items) + 0.5) - 1))
+    return float(items[idx])
 
 
 

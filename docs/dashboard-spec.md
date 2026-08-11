@@ -14,7 +14,7 @@ Dashboard chính cần đủ 6 nhóm thông tin:
 Tiêu chuẩn trình bày:
 
 - Khoảng thời gian mặc định: 1 giờ.
-- Tự refresh mỗi 15–60 giây nếu công cụ hỗ trợ.
+- Tự refresh mỗi 15–30 giây nếu công cụ hỗ trợ.
 - Có threshold hoặc SLO line.
 - Ghi rõ đơn vị.
 - Chỉ giữ 6–8 panel quan trọng ở lớp chính.
