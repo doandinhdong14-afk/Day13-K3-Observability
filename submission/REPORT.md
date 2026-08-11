@@ -47,9 +47,6 @@
   2. `error_rate_pct` (mục tiêu <= 2.0%): Đảm bảo hệ thống hoạt động ổn định và tin cậy cao.
   3. `daily_cost_usd` (mục tiêu <= 2.5 USD): Giữ chi phí LLM trong giới hạn ngân sách ngày.
   4. `quality_score_avg` (mục tiêu >= 0.75): Đảm bảo chất lượng phản hồi từ AI đáp ứng yêu cầu nghiệp vụ.
-<<<<<<< HEAD
-- Alert rules và runbook: Đã hoàn thiện 3 quy tắc cảnh báo symptom-based tại `config/alert_rules.yaml` và tài liệu runbook xử lý tương ứng tại docs/alerts.md.
-=======
 - Alert rules và runbook: Đã hoàn thiện 3 quy tắc cảnh báo symptom-based tại [`config/alert_rules.yaml`](../config/alert_rules.yaml) và tài liệu runbook xử lý tương ứng tại [`docs/alerts.md`](../docs/alerts.md). Mỗi rule gắn với đúng một SLI/SLO, có thời gian duy trì (`for`) để chống báo động giả và trỏ tới một mục runbook cụ thể:
 
   | Alert | Severity | SLI/SLO | Điều kiện | Phản ứng | Owner |
@@ -63,7 +60,6 @@
   2. `elevated_error_rate` đặt ngưỡng page ở 5% cao hơn SLO 2% để tách lỗi lẻ tẻ tự phục hồi bằng retry khỏi sự cố đang lan rộng; cửa sổ 3 phút ngắn hơn Alert 1 vì lỗi làm mất dịch vụ hoàn toàn, nghiêm trọng hơn việc chỉ phản hồi chậm.
   3. `cost_budget_exceeded` không đặt thời gian duy trì vì chi phí là số cộng dồn, đã vượt là vượt và không thể tự quay về dưới ngưỡng; định tuyến thành ticket cho team-lead thay vì page vì không gây gián đoạn người dùng tức thời.
 - Runbook: mỗi alert có đủ 3 bước kiểm tra đầu tiên bám theo luồng Metrics → Traces → Logs (đọc `/metrics` để xác nhận triệu chứng và mức độ, mở Langfuse để khoanh vùng span bất thường, lọc `data/logs.jsonl` theo `correlation_id` để chứng minh nguyên nhân trên request cụ thể), kèm mitigation tạm thời, điều kiện xác nhận đã phục hồi và ngưỡng leo thang.
->>>>>>> origin/minh
 - Tại sao cảnh báo nên được thiết kế dựa trên triệu chứng (Symptom-based) thay vì lỗi hệ thống hay tên hàm cụ thể: 
   1. Giảm thiểu cảnh báo giả (Alert Fatigue): Lỗi hệ thống nội bộ nhỏ hoặc lỗi hàm có thể tự phục hồi (retry) mà không ảnh hưởng tới người dùng. Cảnh báo dựa trên triệu chứng (như chậm, lỗi 500) đảm bảo chỉ khi trải nghiệm người dùng thực sự bị ảnh hưởng thì đội ngũ vận hành mới bị đánh thức.
   2. Tập trung vào tác động nghiệp vụ (Business Impact): Giúp phân biệt nhanh mức độ nghiêm trọng (Severity) dựa trên việc người dùng có bị gián đoạn dịch vụ hay không, thay vì phải phân tích hàng trăm loại lỗi kỹ thuật ở tầng dưới.
@@ -86,22 +82,12 @@
 
 ## 7. Đóng góp cá nhân
 
-<<<<<<< HEAD
-| Thành viên | Vai trò | Phần việc chính | Commit/PR | Điều đã học |
+Với mỗi thành viên, ghi rõ nhiệm vụ và link commit/PR tương ứng.
+
+| Thành viên | Vai trò | Phần việc | Commit/PR | Điều đã học |
 |---|---|---|---|---|
 | Đoàn Đình Đông (`@doandinhdong14-afk`) | QA & Chief Investigator (Lead) | Chạy load test, gộp nhánh Git, dẫn dắt điều tra sự cố Challenge và báo cáo tổng hợp | | |
 | Bùi Tiến Phát (`@higo-ai`) | Security Engineer | CP1 PII Scrubbing, regex patterns che Email/SĐT/Thẻ và test không lộ PII | `3f10da3`, `6f3960f` | Hiểu cách cấu hình bộ lọc đệ quy để che PII trong JSON log và cách chẩn đoán lỗi block event loop của FastAPI. |
 | Trần Hoài Nam (`@namksnb2002-droid`) | API & Middleware Engineer | CP1 Middleware, gán Correlation ID định danh từng request (`app/middleware.py`), enrich context log (`app/main.py`), đính kèm `x-request-id` header và exception handler | `b981fe1` | Nắm vững cách xây dựng middleware gán Correlation ID truyền xuyên suốt request, tránh rò rỉ contextvars và xử lý ngoại lệ trong FastAPI. |
 | Dương Hải Long (`@duonghailongk6-cmd`) | Metrics & Dashboard Engineer | CP1/CP2 đo đếm error_rate_pct và thiết kế spec Dashboard 6 nhóm chỉ số | | |
-| Đặng Quang Minh (`@MinhCris`) | SRE & Alerts Engineer | CP2 SLO, Alert rules và Alert Runbook xử lý sự cố | | |
-=======
-Với mỗi thành viên, ghi rõ nhiệm vụ và link commit/PR tương ứng.
-
-| Thành viên | Phần việc | Commit/PR | Điều đã học |
-|---|---|---|---|
-| Đoàn Đình Đông (`@doandinhdong14-afk`) | Chạy load test, gộp nhánh Git, dẫn dắt điều tra sự cố Challenge và báo cáo tổng hợp | | |
-| Bùi Tiến Phát (`@higo-ai`) | CP1 PII Scrubbing, regex patterns che Email/SĐT/Thẻ và test không lộ PII | `3f10da3`, `6f3960f` | Hiểu cách cấu hình bộ lọc đệ quy để che PII trong JSON log và cách chẩn đoán lỗi block event loop của FastAPI. |
-| Trần Hoài Nam (`@namksnb2002-droid`) | CP1 Middleware, gán Correlation ID và bổ sung exception handler | | |
-| Dương Hải Long (`@duonghailongk6-cmd`) | CP1/CP2 đo đếm error_rate_pct và thiết kế spec Dashboard 6 nhóm chỉ số | | |
-| Đặng Quang Minh (`@MinhCris`) | CP2 SLO, Alert rules và Alert Runbook xử lý sự cố: định nghĩa điều kiện kích hoạt cho 3 quy tắc cảnh báo symptom-based trong `config/alert_rules.yaml` (ngưỡng, thời gian duy trì, severity, owner, link runbook) và viết tài liệu runbook `docs/alerts.md` gồm 3 bước kiểm tra đầu tiên, mitigation tạm thời, xác nhận phục hồi và quy trình leo thang cho từng alert | `f498a8c` (nhánh `minh`) | Hiểu vì sao alert phải bám vào triệu chứng người dùng và SLO thay vì tên hàm nội bộ, và vì sao ngưỡng page nên đặt cao hơn mục tiêu SLO kèm thời gian duy trì để tránh alert fatigue. Nắm được cách viết runbook theo luồng Metrics → Traces → Logs để người trực có thể lần từ triệu chứng về đúng request gây lỗi qua `correlation_id`. |
->>>>>>> origin/minh
+| Đặng Quang Minh (`@MinhCris`) | SRE & Alerts Engineer | CP2 SLO, Alert rules và Alert Runbook xử lý sự cố: định nghĩa điều kiện kích hoạt cho 3 quy tắc cảnh báo symptom-based trong `config/alert_rules.yaml` (ngưỡng, thời gian duy trì, severity, owner, link runbook) và viết tài liệu runbook `docs/alerts.md` gồm 3 bước kiểm tra đầu tiên, mitigation tạm thời, xác nhận phục hồi và quy trình leo thang cho từng alert | `f498a8c` (nhánh `minh`) | Hiểu vì sao alert phải bám vào triệu chứng người dùng và SLO thay vì tên hàm nội bộ, và vì sao ngưỡng page nên đặt cao hơn mục tiêu SLO kèm thời gian duy trì để tránh alert fatigue. Nắm được cách viết runbook theo luồng Metrics → Traces → Logs để người trực có thể lần từ triệu chứng về đúng request gây lỗi qua `correlation_id`. |
