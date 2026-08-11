@@ -1,19 +1,85 @@
+# Alert rules - Day 13 K3 Observability
+# Owner file: Đặng Quang Minh (@MinhCris) - SRE & Alerts Engineer (SLO & Runbook)
+#
+# Nguyên tắc thiết kế:
+#   1. Mỗi alert gắn với đúng một SLI/SLO khai báo trong config/slo.yaml.
+#   2. Điều kiện mô tả triệu chứng người dùng cảm nhận được (chậm, lỗi, tốn tiền),
+#      không bám vào tên hàm hay module nội bộ (retrieve, mock_llm, ...).
+#   3. Mọi alert đều phải có `for` (thời gian duy trì) để tránh báo động giả do
+#      một request cá biệt gây ra.
+#   4. Mọi alert đều trỏ tới một mục runbook cụ thể trong docs/alerts.md.
+#
+# Nguồn số liệu đánh giá:
+#   - GET http://127.0.0.1:8000/metrics  (app/metrics.py::snapshot)
+#   - data/logs.jsonl                    (event response_sent / request_failed)
+
+service: day13-observability-lab
+evaluation:
+  source: GET /metrics
+  window_minutes: 60
+  interval_seconds: 30
+
 alerts:
+  # ---------------------------------------------------------------- Alert 1
   - name: high_latency_p95
     severity: warning
     condition: "latency_p95 > 3000ms for 5 minutes"
     type: symptom-based
     owner: on-call-engineer
     runbook: docs/alerts.md#alert-1
+    slo: latency_p95_ms
+    metric: latency_p95
+    operator: gt
+    threshold: 3000
+    unit: ms
+    for_minutes: 5
+    response: page
+    user_impact: "Người dùng phải chờ quá 3 giây mới nhận được câu trả lời từ trợ lý AI."
+    rationale: >-
+      Ngưỡng đặt đúng bằng mục tiêu SLO latency_p95_ms (3000ms) vì vượt ngưỡng
+      này là đã tiêu vào error budget. Duy trì 5 phút để bỏ qua các đỉnh nhọn
+      ngắn do cold start hoặc một truy vấn dài cá biệt.
+
+  # ---------------------------------------------------------------- Alert 2
   - name: elevated_error_rate
     severity: critical
     condition: "error_rate_pct > 5 for 3 minutes"
     type: symptom-based
     owner: on-call-engineer
     runbook: docs/alerts.md#alert-2
+    slo: error_rate_pct
+    metric: error_rate_pct
+    operator: gt
+    threshold: 5
+    unit: percent
+    for_minutes: 3
+    response: page
+    user_impact: "Cứ 20 người dùng thì có hơn 1 người nhận lỗi HTTP 500 thay vì câu trả lời."
+    rationale: >-
+      SLO đặt error_rate_pct <= 2%, nhưng ngưỡng page đặt cao hơn ở 5% để phân
+      biệt lỗi lẻ tẻ (tự phục hồi bằng retry) với sự cố thật sự đang lan rộng.
+      Cửa sổ 3 phút ngắn hơn Alert 1 vì lỗi gây mất dịch vụ hoàn toàn, cần phản
+      ứng nhanh hơn so với việc phản hồi chậm.
+
+  # ---------------------------------------------------------------- Alert 3
   - name: cost_budget_exceeded
     severity: warning
-    condition: "daily_cost_usd > 2.5"
+    condition: "total_cost_usd (cộng dồn trong ngày) > 2.5 USD"
     type: symptom-based
     owner: team-lead
     runbook: docs/alerts.md#alert-3
+    slo: daily_cost_usd
+    metric: total_cost_usd
+    operator: gt
+    threshold: 2.5
+    unit: usd
+    for_minutes: 0
+    window: 1d
+    response: ticket
+    user_impact: >-
+      Không làm gián đoạn người dùng ngay, nhưng khi hết ngân sách thì dịch vụ
+      buộc phải hạ cấp model hoặc chặn request, ảnh hưởng toàn bộ người dùng.
+    rationale: >-
+      Đây là ngưỡng ngân sách tuyệt đối nên không cần `for`: chi phí là số cộng
+      dồn, đã vượt là vượt, không thể tự quay về. Định tuyến thành ticket cho
+      team-lead thay vì page vì không có tác động tức thời tới người dùng.
