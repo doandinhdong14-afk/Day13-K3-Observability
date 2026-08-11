@@ -45,17 +45,21 @@ class LabAgent:
 
         from structlog.contextvars import get_contextvars
 
+        metadata = {
+            "prompt_name": prompt.name,
+            "prompt_label": prompt.label,
+            "prompt_version": prompt.version,
+            "prompt_source": prompt.source,
+        }
+        correlation_id = get_contextvars().get("correlation_id")
+        if correlation_id:
+            metadata["correlation_id"] = correlation_id
+
         langfuse_client.update_current_trace(
             user_id=hash_user_id(user_id),
             session_id=session_id,
             tags=["lab", feature, self.model],
-            metadata={
-                "correlation_id": get_contextvars().get("correlation_id", "MISSING"),
-                "prompt_name": prompt.name,
-                "prompt_label": prompt.label,
-                "prompt_version": prompt.version,
-                "prompt_source": prompt.source,
-            },
+            metadata=metadata,
         )
         langfuse_client.update_current_generation(
             model=self.model,
