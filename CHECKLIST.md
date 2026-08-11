@@ -24,20 +24,20 @@
 ---
 
 ## 📊 Phase 2: Tracing, Prompt Versioning & Dashboard Metrics
-- [ ] **2.1.** Cấu hình kết nối Langfuse (Cloud hoặc Local) để theo dõi Trace
-- [ ] **2.2.** Tạo và tạo luồng gửi Request sinh ra tối thiểu 10 Traces trên Langfuse
-- [ ] **2.3.** Thiết lập Quản lý phiên bản Prompt (Prompt v1/v2) và gắn Label/Metadata vào Trace
-- [ ] **2.4.** Thực hiện thao tác chuyển đổi Label / Rollback phiên bản Prompt và chụp minh chứng
-- [ ] **2.5.** Kiểm tra Dashboard contract: Chạy `validate_dashboard.py` đạt kết quả `HỢP LỆ: 6/6 panel`
-- [ ] **2.6.** Lưu đầy đủ minh chứng Trace, Rollback & Dashboard vào thư mục `submission/evidence/`
+- [x] **2.1.** Cấu hình kết nối Langfuse (Cloud hoặc Local) để theo dõi Trace
+- [x] **2.2.** Tạo và tạo luồng gửi Request sinh ra tối thiểu 10 Traces trên Langfuse
+- [x] **2.3.** Thiết lập Quản lý phiên bản Prompt (Prompt v1/v2) và gắn Label/Metadata vào Trace
+- [x] **2.4.** Thực hiện thao tác chuyển đổi Label / Rollback phiên bản Prompt và chụp minh chứng
+- [x] **2.5.** Kiểm tra Dashboard contract: Chạy `validate_dashboard.py` đạt kết quả `HỢP LỆ: 6/6 panel` (Đã kiểm tra thành công)
+- [x] **2.6.** Lưu đầy đủ minh chứng Trace, Rollback & Dashboard vào thư mục `submission/evidence/`
 
 ---
 
 ## 🕵️‍♂️ Phase 3: Điều tra Sự cố (Challenge chính thức)
-- [ ] **3.1.** Nhận file bài tập chính thức `config/challenge.json` từ BTC (Lab Coach)
-- [ ] **3.2.** Khích hoạt incident và gửi tải kiểm thử challenge
-- [ ] **3.3.** Thực hiện quy trình điều tra: **Metrics (Chỉ số) ➔ Traces (Dấu vết) ➔ Logs (Nhật ký)**
-- [ ] **3.4.** Xác định nguyên nhân gốc rễ (Root Cause) và đề xuất phương án khắc phục & phòng ngừa
+- [x] **3.1.** Nhận file bài tập chính thức `config/challenge.json` từ BTC (Lab Coach)
+- [x] **3.2.** Kích hoạt incident và gửi tải kiểm thử challenge
+- [x] **3.3.** Thực hiện quy trình điều tra: **Metrics (Chỉ số) ➔ Traces (Dấu vết) ➔ Logs (Nhật ký)**
+- [x] **3.4.** Xác định nguyên nhân gốc rễ (Root Cause) và đề xuất phương án khắc phục & phòng ngừa
 
 ---
 

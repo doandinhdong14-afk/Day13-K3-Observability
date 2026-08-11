@@ -54,13 +54,19 @@
 
 ## 6. Điều tra challenge
 
-- Challenge ID:
-- Triệu chứng từ metrics:
-- Trace ID liên quan:
-- Log line/correlation ID liên quan:
-- Root cause:
-- Fix action:
+- Challenge ID: `day13-k3-observability-v1`
+- Triệu chứng từ metrics: Độ trễ P95 đo từ phía client tăng vọt lên tới hơn 13.2 giây (vượt xa ngưỡng SLO 3.0 giây).
+- Trace ID liên quan: `req-cdb62486`, `req-27d33b84`
+- Log line/correlation ID liên quan: `req-27d33b84`. Log `response_sent` ghi nhận `latency_ms: 2651` trong khi client đo được 10626.6ms do hiện tượng hàng đợi nghẽn cổ chai (Head-of-line blocking).
+- Root cause: Sự cố `rag_slow` kích hoạt hàm ngủ đồng bộ `time.sleep(2.5)` trong tiến trình RAG của hàm `retrieve()` (`app/mock_rag.py`). Do FastAPI chạy đơn luồng (event loop), tác vụ đồng bộ này đã chặn luồng xử lý chính của server, khiến 5 request đồng thời phải xếp hàng chờ đợi lũy tiến (tổng độ trễ tăng từ 2.6s lên tới hơn 13s cho request cuối).
+- Fix action: Chuyển đổi hàm `retrieve()` thành bất đồng bộ (`async def retrieve`) và thay thế bằng `await asyncio.sleep(2.5)` để giải phóng luồng chính, cho phép các request khác được xử lý song song.
 - Preventive measure:
+  1. Tích hợp thư viện phát hiện blocking code trong môi trường phát triển (như kích hoạt chế độ debug của asyncio).
+  2. Bổ sung các bài kiểm thử hiệu năng (load test) với độ đồng thời cao vào luồng CI/CD để phát hiện lỗi nghẽn luồng trước khi deploy lên production.
+- Bằng chứng kỹ thuật khẳng định chắc chắn Root Cause:
+  * Việc đối chiếu chéo (Correlation) giữa 3 lớp: Metrics chỉ ra độ trễ P95 tăng vọt; Traces chỉ ra span con `retrieve` kéo dài 2.5s; Logs lọc theo `correlation_id` cho thấy độ lệch lớn giữa latency đo tại server (2.6s) và client (10.6s). Sự bất đối xứng này khẳng định luồng xử lý chính (event loop) bị block.
+- Khó khăn nếu chỉ ghi metrics mà không có log chi tiết:
+  * Metrics chỉ cảnh báo "hệ thống bị chậm" (triệu chứng) nhưng không thể chỉ ra request cụ thể nào bị ảnh hưởng hoặc vị trí đoạn code gây nghẽn. Không có log chi tiết và correlation ID, việc khoanh vùng sự cố sẽ như mò kim đáy bể, làm kéo dài thời gian phục hồi hệ thống (MTTR).
 
 ## 7. Đóng góp cá nhân
 
