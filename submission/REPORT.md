@@ -14,18 +14,18 @@
 
 ## 2. Kết quả kỹ thuật
 
-- Điểm `validate_logs.py`: 100/100 (Đạt điểm tối đa CP1 — Xem minh chứng: ![Validator 100/100](evidence/validate_logs.png))
+- Điểm `validate_logs.py`: 100/100 (Minh chứng: ![validate_logs](evidence/validate_logs.png))
 - Tổng số traces:
-- Số PII leak còn lại: 0 (Đã che phủ hoàn toàn Email, SĐT, Số thẻ)
+- Số PII leak còn lại: 0 (Đã che phủ Email, SĐT, Số thẻ)
 - Link/đường dẫn dashboard:
 
 ## 3. Logging và tracing
 
-- Evidence correlation ID: Đã tạo và truyền correlation_id định dạng `req-<8hex>` qua mọi request (Xem `submission/evidence/validate_logs.png` và `sample_logs.jsonl`).
-- Evidence PII redaction: Tự động che mờ PII với các nhãn `[REDACTED_EMAIL]`, `[REDACTED_PHONE_VN]`, `[REDACTED_CREDIT_CARD]`.
+- Evidence correlation ID: Mã correlation_id định dạng `req-<8hex>` được truyền qua các request (Minh chứng: `evidence/validate_logs.png` và `evidence/sample_logs.jsonl`).
+- Evidence PII redaction: Tự động che mờ PII với các nhãn `[REDACTED_EMAIL]`, `[REDACTED_PHONE_VN]`, `[REDACTED_CREDIT_CARD]` (Minh chứng: ![log_evidence](evidence/log_evidence.png)).
 - Sự khác biệt lớn nhất giữa log baseline (CP0) và log CP1:
   1. CP0: Thiếu correlation_id, thiếu metadata context và có nguy cơ lộ dữ liệu nhạy cảm thô.
-  2. CP1 (100/100 điểm): Đã truyền mã `req-<8hex>` duy nhất xuyên suốt, làm giàu context (`user_id_hash`, `session_id`, `feature`, `model`, `env`) và tự động che mờ 100% PII.
+  2. CP1: Đã truyền mã `req-<8hex>` duy nhất xuyên suốt, làm giàu context (`user_id_hash`, `session_id`, `feature`, `model`, `env`) và tự động che mờ PII.
 - Tại sao bước gọi `clear_contextvars()` ở đầu middleware lại bắt buộc: Structlog sử dụng Python `contextvars` để lưu thông tin log theo request. Nếu không gọi `clear_contextvars()` ở đầu mỗi request mới, hệ thống có thể tái sử dụng dữ liệu context cũ của request trước đó, gây rò rỉ thông tin (data leakage) giữa các yêu cầu khác nhau.
 - Evidence trace waterfall:
 - Giải thích một span đáng chú ý:
@@ -40,10 +40,17 @@
 
 ## 5. Dashboard, SLO và alerts
 
-- Kết quả `validate_dashboard.py`:
-- Evidence dashboard:
+- Kết quả `validate_dashboard.py`: HỢP LỆ: 6/6 panel có trong dashboard contract.
+- Evidence dashboard: Xem ảnh chụp dashboard trong thư mục `submission/evidence/dashboard.png` (do nhóm trưởng dựng và nộp chung).
 - SLO đã chọn và lý do:
-- Alert rules và runbook:
+  1. `latency_p95_ms` (mục tiêu <= 3000ms): Đảm bảo 95% yêu cầu phản hồi dưới 3 giây để tối ưu trải nghiệm người dùng.
+  2. `error_rate_pct` (mục tiêu <= 2.0%): Đảm bảo hệ thống hoạt động ổn định và tin cậy cao.
+  3. `daily_cost_usd` (mục tiêu <= 2.5 USD): Giữ chi phí LLM trong giới hạn ngân sách ngày.
+  4. `quality_score_avg` (mục tiêu >= 0.75): Đảm bảo chất lượng phản hồi từ AI đáp ứng yêu cầu nghiệp vụ.
+- Alert rules và runbook: Đã hoàn thiện 3 quy tắc cảnh báo symptom-based tại `config/alert_rules.yaml` và tài liệu runbook xử lý tương ứng tại [docs/alerts.md](file:///c:/AIThucChien/Day13-K3-Observability/docs/alerts.md).
+- Tại sao cảnh báo nên được thiết kế dựa trên triệu chứng (Symptom-based) thay vì lỗi hệ thống hay tên hàm cụ thể: 
+  1. Giảm thiểu cảnh báo giả (Alert Fatigue): Lỗi hệ thống nội bộ nhỏ hoặc lỗi hàm có thể tự phục hồi (retry) mà không ảnh hưởng tới người dùng. Cảnh báo dựa trên triệu chứng (như chậm, lỗi 500) đảm bảo chỉ khi trải nghiệm người dùng thực sự bị ảnh hưởng thì đội ngũ vận hành mới bị đánh thức.
+  2. Tập trung vào tác động nghiệp vụ (Business Impact): Giúp phân biệt nhanh mức độ nghiêm trọng (Severity) dựa trên việc người dùng có bị gián đoạn dịch vụ hay không, thay vì phải phân tích hàng trăm loại lỗi kỹ thuật ở tầng dưới.
 
 ## 6. Điều tra challenge
 
