@@ -75,7 +75,7 @@ Với mỗi thành viên, ghi rõ nhiệm vụ và link commit/PR tương ứng.
 | Thành viên | Phần việc | Commit/PR | Điều đã học |
 |---|---|---|---|
 | Đoàn Đình Đông (`@doandinhdong14-afk`) | Chạy load test, gộp nhánh Git, dẫn dắt điều tra sự cố Challenge và báo cáo tổng hợp | | |
-| Bùi Tiến Phát (`@higo-ai`) | CP1 PII Scrubbing, regex patterns che Email/SĐT/Thẻ và test không lộ PII | | |
+| Bùi Tiến Phát (`@higo-ai`) | CP1 PII Scrubbing, regex patterns che Email/SĐT/Thẻ và test không lộ PII | `3f10da3`, `6f3960f` | Hiểu cách cấu hình bộ lọc đệ quy để che PII trong JSON log và cách chẩn đoán lỗi block event loop của FastAPI. |
 | Trần Hoài Nam (`@namksnb2002-droid`) | CP1 Middleware, gán Correlation ID và bổ sung exception handler | | |
 | Dương Hải Long (`@duonghailongk6-cmd`) | CP1/CP2 đo đếm error_rate_pct và thiết kế spec Dashboard 6 nhóm chỉ số | | |
 | Đặng Quang Minh (`@MinhCris`) | CP2 SLO, Alert rules và Alert Runbook xử lý sự cố | | |
