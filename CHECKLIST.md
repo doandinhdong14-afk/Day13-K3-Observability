@@ -42,8 +42,8 @@
 ---
 
 ## 📝 Phase 4: Tổng hợp Báo cáo & Nộp bài
-- [ ] **4.1.** Hoàn thiện nội dung file `submission/REPORT.md`
-- [ ] **4.2.** Kiểm tra an toàn: Đảm bảo không chứa Secret Key, API Key hay thông tin cá nhân trong Git
-- [ ] **4.3.** Chạy bộ kiểm thử tự động `pytest` để đảm bảo code hoạt động chính xác
-- [ ] **4.4.** Commit toàn bộ thay đổi lên Github repo cá nhân
-- [ ] **4.5.** Nộp đường dẫn Repo Github và Mã Commit SHA trên hệ thống Vlearn
+- [x] **4.1.** Hoàn thiện nội dung file `submission/REPORT.md` (Đã điền thông tin nhóm, điểm số, bằng chứng và đóng góp cá nhân)
+- [x] **4.2.** Kiểm tra an toàn: Đảm bảo không chứa Secret Key, API Key hay thông tin cá nhân trong Git
+- [x] **4.3.** Chạy bộ kiểm thử tự động `pytest` để đảm bảo code hoạt động chính xác (Đã chạy đạt 22/22 bài test)
+- [x] **4.4.** Commit toàn bộ thay đổi lên Github repo cá nhân (Đã commit toàn bộ lên nhánh local `phat`)
+- [ ] **4.5.** Nộp đường dẫn Repo Github và Mã Commit SHA trên hệ thống Vlearn (Nhóm trưởng sẽ đẩy nhánh chính lên main và nộp bài)
