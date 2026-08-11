@@ -14,15 +14,19 @@
 
 ## 2. Kết quả kỹ thuật
 
-- Điểm `validate_logs.py`: 100/100 (Đạt điểm tối đa CP1)
+- Điểm `validate_logs.py`: 100/100 (Đạt điểm tối đa CP1 — Xem minh chứng: ![Validator 100/100](evidence/validate_logs.png))
 - Tổng số traces:
 - Số PII leak còn lại: 0 (Đã che phủ hoàn toàn Email, SĐT, Số thẻ)
 - Link/đường dẫn dashboard:
 
 ## 3. Logging và tracing
 
-- Evidence correlation ID: Đã tạo và truyền correlation_id định dạng `req-<8hex>` qua mọi request (Xem `submission/evidence/validate_logs.txt`).
+- Evidence correlation ID: Đã tạo và truyền correlation_id định dạng `req-<8hex>` qua mọi request (Xem `submission/evidence/validate_logs.png` và `sample_logs.jsonl`).
 - Evidence PII redaction: Tự động che mờ PII với các nhãn `[REDACTED_EMAIL]`, `[REDACTED_PHONE_VN]`, `[REDACTED_CREDIT_CARD]`.
+- Sự khác biệt lớn nhất giữa log baseline (CP0) và log CP1:
+  1. CP0: Thiếu correlation_id, thiếu metadata context và có nguy cơ lộ dữ liệu nhạy cảm thô.
+  2. CP1 (100/100 điểm): Đã truyền mã `req-<8hex>` duy nhất xuyên suốt, làm giàu context (`user_id_hash`, `session_id`, `feature`, `model`, `env`) và tự động che mờ 100% PII.
+- Tại sao bước gọi `clear_contextvars()` ở đầu middleware lại bắt buộc: Structlog sử dụng Python `contextvars` để lưu thông tin log theo request. Nếu không gọi `clear_contextvars()` ở đầu mỗi request mới, hệ thống có thể tái sử dụng dữ liệu context cũ của request trước đó, gây rò rỉ thông tin (data leakage) giữa các yêu cầu khác nhau.
 - Evidence trace waterfall:
 - Giải thích một span đáng chú ý:
 
