@@ -10,23 +10,22 @@ from structlog.contextvars import bind_contextvars, clear_contextvars
 
 class CorrelationIdMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
+        # 1. Clear contextvars để tránh leak giữa các request
         clear_contextvars()
 
-        header_cid = request.headers.get("x-request-id")
-        if header_cid:
-            correlation_id = header_cid
-        else:
-            correlation_id = f"req-{uuid.uuid4().hex[:8]}"
+        # 2. Lấy từ header hoặc tạo mới, format: req-<8 ký tự hex>
+        correlation_id = request.headers.get("x-request-id", f"req-{uuid.uuid4().hex[:8]}")
 
+        # 3. Bind vào structlog context
         bind_contextvars(correlation_id=correlation_id)
         request.state.correlation_id = correlation_id
 
         start = time.perf_counter()
         response = await call_next(request)
 
+        # 4. Trả correlation ID và thời gian xử lý trong response header
         duration_ms = round((time.perf_counter() - start) * 1000, 2)
         response.headers["x-request-id"] = correlation_id
         response.headers["x-response-time-ms"] = str(duration_ms)
 
         return response
-

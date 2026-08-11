@@ -32,7 +32,6 @@ async def generic_exception_handler(request: Request, exc: Exception) -> JSONRes
     )
 
 
-
 @app.on_event("startup")
 async def startup() -> None:
     log.info(
@@ -59,7 +58,7 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
         user_id_hash=hash_user_id(body.user_id),
         session_id=body.session_id,
         feature=body.feature,
-        model=os.getenv("LANGFUSE_PROMPT_NAME", "day13-chat"),
+        model=os.getenv("LANGFUSE_PROMPT_NAME", "claude-sonnet-4-5"),
         env=os.getenv("APP_ENV", "dev"),
     )
     

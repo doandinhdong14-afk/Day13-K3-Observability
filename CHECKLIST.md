@@ -1,49 +1,49 @@
-# Checklist Tiến độ Lab 13 — Observability
+# 📋 CHECKLIST TIẾN ĐỘ BÀI LAB 13 — Observability cho AI System
 
-> **Ghi chú**: Checklist này giúp theo dõi tiến độ hoàn thành các công việc trong Lab 13.
-
----
-
-## 📌 Checkpoint 0: Setup Môi trường & Chạy thử
-- [x] 0.1. Tạo môi trường ảo Python (`.venv`) và cài đặt thư viện (`requirements.txt`).
-- [x] 0.2. Tạo file cấu hình `.env` từ `.env.example`.
-- [x] 0.3. Khởi chạy ứng dụng FastAPI và gửi thử request giả lập (`load_test.py`).
-- [x] 0.4. Kiểm tra điểm khởi đầu (Baseline) bằng script `validate_logs.py` & `validate_dashboard.py`.
+> File này dùng để theo dõi tiến độ các bước làm bài Lab 13. Cập nhật dấu `[x]` khi hoàn thành từng mục.
 
 ---
 
-## 📌 Checkpoint 1: Logging & Bảo mật PII (Che thông tin nhạy cảm)
-- [x] 1.1. Cấu hình tự động gán Mã định danh request (`correlation_id`) xuyên suốt (Role Nam ✅).
-- [x] 1.2. Thêm metadata vào log (`user_id_hash`, `session_id`, `feature`, `model`, `env`) (Role Nam ✅).
-- [ ] 1.3. Cấu hình bộ lọc PII che Email, Số điện thoại, Số thẻ tín dụng, CCCD thành `[REDACTED_...]`.
-- [ ] 1.4. Chạy `validate_logs.py` đạt tối thiểu 80/100 điểm.
-- [ ] 1.5. Chụp ảnh/lưu log bằng chứng vào `submission/evidence/`.
+## 🛠️ Phase 0: Cài đặt Môi trường & Khởi tạo (Baseline)
+- [x] **0.1.** Tạo và kích hoạt môi trường ảo Python (`.venv`)
+- [x] **0.2.** Cài đặt các thư viện cần thiết từ `requirements.txt`
+- [x] **0.3.** Tạo file cấu hình `.env` từ `.env.example`
+- [x] **0.4.** Khởi chạy ứng dụng Web API (`uvicorn app.main:app`)
+- [x] **0.5.** Chạy script gửi dữ liệu mẫu (`load_test.py`)
+- [x] **0.6.** Chạy validator ban đầu (`validate_logs.py`) để ghi nhận điểm baseline (Đạt 30/100 Baseline)
 
 ---
 
-## 📌 Checkpoint 2: Tracing, Prompt Versioning & Dashboard
-- [ ] 2.1. Cấu hình kết nối Langfuse trong `app/tracing.py` để theo dõi trace waterfall.
-- [ ] 2.2. Tạo 2 phiên bản Prompt (v1 và v2) với label `production`/`staging` trong Langfuse.
-- [ ] 2.3. Chạy ứng dụng để sinh ra tối thiểu 10 Traces có metadata đầy đủ.
-- [ ] 2.4. Thực hiện 1 thao tác đổi label hoặc rollback prompt trên Langfuse.
-- [ ] 2.5. Hoàn thiện các panel chỉ số trong `app/metrics.py`.
-- [x] 2.6. Chạy `validate_dashboard.py` báo hợp lệ 6/6 panel.
-- [ ] 2.7. Chụp ảnh Dashboard, SLO, Alert rules và bằng chứng rollback vào `submission/evidence/`.
+## 🔒 Phase 1: Ghi Log Chuẩn & Che Dữ liệu Nhạy cảm (PII)
+- [x] **1.1.** Cấu hình mã định danh theo vết (`correlation_id`) cho từng yêu cầu API (Role Nam ✅)
+- [x] **1.2.** Bổ sung đầy đủ metadata bắt buộc vào Log (`user_id_hash`, `session_id`, `feature`, `model`, `env`) (Role Nam ✅)
+- [x] **1.3.** Triển khai cơ chế tự động che/ẩn PII (Email, Số điện thoại, Số thẻ ngân hàng) trong dữ liệu Log (Role Phát ✅)
+- [x] **1.4.** Kiểm tra lại log: Chạy `validate_logs.py` đạt tối thiểu 80/100 điểm (🎉 Đạt 100/100 tuyệt đối!)
+- [x] **1.5.** Lưu minh chứng Log hợp lệ & Log đã ẩn PII vào thư mục `submission/evidence/`
 
 ---
 
-## 📌 Checkpoint 3: Điều tra Sự cố (Challenge Incident)
-- [ ] 3.1. Kích hoạt tình huống sự cố (Practice hoặc Challenge chính thức từ Lab Coach).
-- [ ] 3.2. Quan sát biểu đồ Metrics để phát hiện điểm bất thường (triệu chứng).
-- [ ] 3.3. Mở Trace ID tương ứng trên Langfuse để khoanh vùng bước bị chậm/lỗi.
-- [ ] 3.4. Kiểm tra Log JSON để tìm nguyên nhân gốc rễ (Root cause).
-- [ ] 3.5. Đề xuất cách sửa lỗi (Fix action) và giải pháp ngăn ngừa (Preventive measure).
+## 📊 Phase 2: Tracing, Prompt Versioning & Dashboard Metrics
+- [x] **2.1.** Cấu hình kết nối Langfuse (Cloud hoặc Local) để theo dõi Trace
+- [x] **2.2.** Tạo và tạo luồng gửi Request sinh ra tối thiểu 10 Traces trên Langfuse
+- [x] **2.3.** Thiết lập Quản lý phiên bản Prompt (Prompt v1/v2) và gắn Label/Metadata vào Trace
+- [x] **2.4.** Thực hiện thao tác chuyển đổi Label / Rollback phiên bản Prompt và chụp minh chứng
+- [x] **2.5.** Kiểm tra Dashboard contract: Chạy `validate_dashboard.py` đạt kết quả `HỢP LỆ: 6/6 panel` (Đã kiểm tra thành công)
+- [x] **2.6.** Lưu đầy đủ minh chứng Trace, Rollback & Dashboard vào thư mục `submission/evidence/`
 
 ---
 
-## 📌 Checkpoint 4: Báo cáo & Nộp bài
-- [ ] 4.1. Điền đầy đủ thông tin vào báo cáo `submission/REPORT.md`.
-- [ ] 4.2. Kiểm tra toàn bộ bằng chứng hình ảnh/log trong `submission/evidence/`.
-- [ ] 4.3. Chạy kiểm tra tự động cuối cùng (`python -m pytest -q`).
-- [ ] 4.4. Kiểm tra không để lộ secret/API key/file `.env` trước khi commit Git.
-- [ ] 4.5. Push code lên GitHub và nộp Link Repository + Commit SHA lên hệ thống Codelabs.
+## 🕵️‍♂️ Phase 3: Điều tra Sự cố (Challenge chính thức)
+- [x] **3.1.** Nhận file bài tập chính thức `config/challenge.json` từ BTC (Lab Coach)
+- [x] **3.2.** Kích hoạt incident và gửi tải kiểm thử challenge
+- [x] **3.3.** Thực hiện quy trình điều tra: **Metrics (Chỉ số) ➔ Traces (Dấu vết) ➔ Logs (Nhật ký)**
+- [x] **3.4.** Xác định nguyên nhân gốc rễ (Root Cause) và đề xuất phương án khắc phục & phòng ngừa
+
+---
+
+## 📝 Phase 4: Tổng hợp Báo cáo & Nộp bài
+- [x] **4.1.** Hoàn thiện nội dung file `submission/REPORT.md` (Đã điền thông tin nhóm, điểm số, bằng chứng và đóng góp cá nhân)
+- [x] **4.2.** Kiểm tra an toàn: Đảm bảo không chứa Secret Key, API Key hay thông tin cá nhân trong Git
+- [x] **4.3.** Chạy bộ kiểm thử tự động `pytest` để đảm bảo code hoạt động chính xác (Đã chạy đạt 22/22 bài test)
+- [x] **4.4.** Commit toàn bộ thay đổi lên Github repo cá nhân (Đã commit toàn bộ lên nhánh local `nam`)
+- [ ] **4.5.** Nộp đường dẫn Repo Github và Mã Commit SHA trên hệ thống Vlearn (Nhóm trưởng sẽ đẩy nhánh chính lên main và nộp bài)
